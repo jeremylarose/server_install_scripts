@@ -7,9 +7,9 @@
 # ./filename.sh -v mc_version
 
 # default variables unless specified from command line
-MC_VERSION="1.3.1"
+MC_VERSION="1.3.2"
 MONGODB_VERSION="7.0"
-NODE_MAJOR="20"
+NODE_MAJOR="26"
 
 # get os from system
 os=`cat /etc/*release | grep ^ID= | cut -d= -f2 | sed 's/\"//g'`
