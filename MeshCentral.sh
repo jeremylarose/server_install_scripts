@@ -8,7 +8,7 @@
 
 # default variables unless specified from command line
 MC_VERSION="1.3.2"
-MONGODB_VERSION="7.0"
+MONGODB_VERSION="9.0"
 NODE_MAJOR="26"
 
 # get os from system
