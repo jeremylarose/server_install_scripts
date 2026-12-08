@@ -117,12 +117,25 @@ fi
 
 ${SUDO} mkdir -p /opt/meshcentral
 ${SUDO} chown -R meshcentral:meshcentral /opt/meshcentral
+
+# Run npm as meshcentral with its own HOME/cache, never /root.
+MC_HOME="$(getent passwd meshcentral | cut -d: -f6)"
+if [[ -z "${MC_HOME}" || ! -d "${MC_HOME}" ]]; then
+  echo "ERROR: Could not determine the meshcentral user's home directory." >&2
+  exit 1
+fi
+
+${SUDO} mkdir -p "${MC_HOME}/.npm"
+${SUDO} chown -R meshcentral:meshcentral "${MC_HOME}"
+
 if [[ -n "${SUDO}" ]]; then
-  ${SUDO} -H -u meshcentral bash -c \
-    "cd /opt/meshcentral && npm install meshcentral@${MC_VERSION}"
+  ${SUDO} -H -u meshcentral env \
+    HOME="${MC_HOME}" npm_config_cache="${MC_HOME}/.npm" \
+    bash -c "cd /opt/meshcentral && npm install meshcentral@${MC_VERSION}"
 else
-  runuser -u meshcentral --preserve-environment -- bash -c \
-    "cd /opt/meshcentral && npm install meshcentral@${MC_VERSION}"
+  runuser -u meshcentral -- env \
+    HOME="${MC_HOME}" npm_config_cache="${MC_HOME}/.npm" \
+    bash -c "cd /opt/meshcentral && npm install meshcentral@${MC_VERSION}"
 fi
 
 ${SUDO} mkdir -p /opt/meshcentral/meshcentral-files \
