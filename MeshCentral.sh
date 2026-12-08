@@ -117,8 +117,13 @@ fi
 
 ${SUDO} mkdir -p /opt/meshcentral
 ${SUDO} chown -R meshcentral:meshcentral /opt/meshcentral
-${SUDO} -H -u meshcentral bash -c \
-  "cd /opt/meshcentral && npm install meshcentral@${MC_VERSION}"
+if [[ -n "${SUDO}" ]]; then
+  ${SUDO} -H -u meshcentral bash -c \
+    "cd /opt/meshcentral && npm install meshcentral@${MC_VERSION}"
+else
+  runuser -u meshcentral --preserve-environment -- bash -c \
+    "cd /opt/meshcentral && npm install meshcentral@${MC_VERSION}"
+fi
 
 ${SUDO} mkdir -p /opt/meshcentral/meshcentral-files \
   /opt/meshcentral/meshcentral-data
